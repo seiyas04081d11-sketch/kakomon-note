@@ -21,7 +21,7 @@ function setup() {
   list_(true).forEach(function (e) {
     const u = official_(e);
     if (!u) return;
-    if (pdf_(u)) have++; else lack.push(u.split('/').pop());
+    if (pdf_(u, e.name)) have++; else lack.push(e.name + '（または ' + u.split('/').pop() + '）');
   });
   console.log('合言葉: ' + p.getProperty('PASS'));
   console.log('GEMINI_KEY: ' + (p.getProperty('GEMINI_KEY') ? '入っています' : 'まだ入っていません（スクリプト プロパティに追加してください）'));
@@ -67,7 +67,7 @@ function list_(fresh) {
   const c = CacheService.getScriptCache(), hit = fresh ? null : c.get('list');
   if (hit) return JSON.parse(hit);
   const a = JSON.parse(UrlFetchApp.fetch(SITE + 'data/index.json').getContentText())
-    .map(function (e) { return { id: e.id, links: e.links.slice(0, 1) }; });
+    .map(function (e) { return { id: e.id, links: e.links.slice(0, 1), name: [e.un.replace('大学', ''), e.fn, e.y, e.sn].join('_') + '.pdf' }; });
   c.put('list', JSON.stringify(a), 3600);
   return a;
 }
@@ -77,10 +77,10 @@ function official_(e) {
   return l && l[0] === '問題PDF' && /^https:.*\.pdf$/.test(l[1]) ? l[1] : '';
 }
 
-/** フォルダから同じ名前のPDFを探す。なければ公開元から取って保存する */
-function pdf_(url) {
-  const f = folder_(), name = url.split('/').pop(), it = f.getFilesByName(name);
-  if (it.hasNext()) return it.next().getBlob();
+/** フォルダからPDFを探す（「早稲田_文学部_2026_英語.pdf」の形か、公開元と同じ名前）。なければ公開元から取って保存する */
+function pdf_(url, alias) {
+  const f = folder_(), name = url.split('/').pop();
+  for (const n of [alias, name]) { const it = f.getFilesByName(n); if (it.hasNext()) return it.next().getBlob(); }
   if (/waseda\.jp/.test(url)) return null;   // 自動での取得を断っているサイトなので、手で入れてもらう
   const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) return null;
@@ -91,8 +91,8 @@ function pdf_(url) {
 }
 
 function sendPdf_(id, part) {
-  const url = official_(list_().filter(function (e) { return e.id === id; })[0]);
-  const b = url && pdf_(url);
+  const e = list_().filter(function (x) { return x.id === id; })[0], url = official_(e);
+  const b = url && pdf_(url, e.name);
   if (!b) return { ok: false, code: 'nopdf' };
   const a = b.getBytes();
   return { ok: true, parts: Math.ceil(a.length / PART), data: Utilities.base64Encode(a.slice(part * PART, (part + 1) * PART)) };
