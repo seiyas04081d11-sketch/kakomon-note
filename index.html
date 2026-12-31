@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>過去問ノート</title>
+<meta name="claude:search" content="大学入試の過去問の解答解説を、大学・学部・年度・教科の順に並べた学習用のページ。マスを選ぶと1問ずつ答えを隠して解き、○△×で自己採点し、わからない問題をAIにチャットで質問できる。問題PDFを端末に読み込んで解説と並べて見られる。白地に大学ごとの色の帯。過去問集、赤本、解答解説、家庭教師チャット。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="過去問ノート"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141416);--ink:light-dark(#17181c,#ececf0);--sub:light-dark(#5b5e68,#a5a8b3);--line:light-dark(#d9dbe1,#36373d);--soft:light-dark(#f3f4f6,#1f2024);--ng:light-dark(#b3261e,#ff9a90);--mk:light-dark(#fff1a8,#5b4d00);--c:#27357f;--ct:light-dark(#27357f,#aab4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.waseda{--c:#8c1d35;--ct:light-dark(#8c1d35,#ff9fb2)}.meiji{--c:#27357f;--ct:light-dark(#27357f,#aab4ff)}.rikkyo{--c:#6b2a8f;--ct:light-dark(#6b2a8f,#d9a8f5)}.gakushuin{--c:#0b6470;--ct:light-dark(#0b6470,#7fd6e2)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:var(--ct)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px}
+button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ct);outline-offset:2px}
+.fill,.fill:hover{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.scroll{overflow-x:auto}
+/* 一覧 */
+.top{padding-block:28px 20px}.top h1{font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1.1}
+.top p{margin-top:8px;max-width:44em;color:var(--sub)}
+.pick{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding:3px}.pick button{flex:none;border-radius:999px}
+.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.uni>h2{background:var(--c);color:#fff;font-size:22px;font-weight:900;padding-block:10px}
+.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:28px 40px;padding-block:20px 36px}
+.facs h3{font-size:19px;font-weight:700}.facs h3 small{font-weight:400;font-size:14px;color:var(--sub);margin-left:8px}
+.shelf{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;align-items:center;font-size:14px}
+.shelf .y{text-align:center;font-weight:700}.shelf .s{font-weight:700}
+.shelf button{padding:2px;min-height:48px;font-size:13px;line-height:1.25;color:var(--sub);border-style:dashed}
+.shelf .fill{color:#fff;border-style:solid;font-size:14px}
+.shelf .fill:hover{filter:brightness(1.15)}
+/* 解説 */
+.exam{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+.head{border-top:10px solid var(--c);padding-block:12px 16px}
+.head h1{font-size:clamp(24px,3.4vw,34px);font-weight:900;line-height:1.25;margin-top:6px}
+.head .meta{color:var(--sub);font-size:15px}
+.jump{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding:3px}.jump button{flex:none;padding:4px 12px}
+.jump [aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}.links a{padding-block:8px}
+.note{font-size:14px;color:var(--sub);margin-top:6px}
+.tools{position:sticky;top:0;z-index:3;background:var(--bg);border-block:1px solid var(--line);padding-block:8px}
+.tools .row{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:3px}.tools button{flex:none}
+.tools [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}.tools output{flex:none;font-size:14px;color:var(--sub)}
+.sec{padding-top:28px;scroll-margin-top:64px}.sec>h2{font-size:22px;font-weight:900;line-height:1.35;border-bottom:3px solid var(--c);padding-bottom:6px}
+.sec>h2 small{font-size:14px;font-weight:400;color:var(--sub);display:block}
+.sec h3{font-size:17px;font-weight:700;margin-top:22px}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;scroll-margin-top:76px}
+.q.focus{border-color:var(--ct);box-shadow:0 0 0 1px var(--ct)}
+.qh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qh b{font-size:17px;margin-right:auto}
+.qh button{padding:4px 12px}.mk{display:flex;gap:4px}.mk button{width:44px;padding:0;font-weight:700}
+.mk [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ans{margin-top:10px}.ans>.a{display:inline-block;background:var(--c);color:#fff;font-weight:700;border-radius:6px;padding:2px 12px;overflow-wrap:anywhere}
+.t{color:var(--sub);font-size:14px;display:block}
+.body p{margin-top:8px}.body ul{margin:8px 0 0;padding-left:1.3em}.body li{margin-top:4px}
+.pt{background:linear-gradient(transparent 58%,var(--mk) 58%)}.x{color:var(--ng);font-weight:500}
+.box{background:var(--soft);border-radius:8px;padding:10px 14px;margin-top:10px}.small{font-size:14px;color:var(--sub)}
+.tbl{overflow-x:auto;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--soft)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;padding-block:8px;color:var(--ct)}
+.top .box{color:var(--ink);font-size:15px;margin-top:14px}.foot{font-size:14px;color:var(--sub);padding-block:4px 32px}
+.apps{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.apps a{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--bg);font-weight:700;text-decoration:none}
+.empty{padding-block:28px}.empty p{margin-top:10px;max-width:40em}
+/* 右の欄 */
+.side{display:flex;flex-direction:column;background:var(--bg);position:fixed;inset:0 0 60px;z-index:5}
+.side header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
+.side header b{margin-right:auto}.side header button{padding:4px 12px}
+.tabs{position:fixed;inset:auto 0 0;height:60px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-top:1px solid var(--line);z-index:6}
+.tabs button{border:0;border-radius:0;border-top:4px solid transparent;font-weight:500}.tabs [aria-pressed=true]{border-top-color:var(--ct);font-weight:900}
+.pages{flex:1;overflow:auto;scrollbar-gutter:stable;background:var(--soft);padding:10px}.pages canvas{display:block;margin:0 auto 10px;background:#fff}
+.guide{padding:18px 16px;overflow:auto}.guide ol{padding-left:1.4em}.guide li{margin-top:8px}.guide button{margin-top:14px}
+.log{flex:1;overflow:auto;padding:12px 14px;overscroll-behavior:contain}
+.m{margin-top:12px;overflow-wrap:anywhere}.m.u{background:var(--c);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 14px;margin-left:15%;white-space:pre-wrap}
+.m.u small{display:block;opacity:.85}.m.a{background:var(--soft);border-radius:14px 14px 14px 4px;padding:8px 14px;margin-right:4%}
+.m.a p,.m.a ul,.m.a ol{margin:0 0 8px}.m.a h4{margin:8px 0 4px;font-size:16px}.m.err{color:var(--ng)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0}.quick button{flex:none;font-size:14px;border-radius:999px;padding:2px 14px}
+.ask{flex:none;border-top:1px solid var(--line)}.ask form{display:flex;gap:8px;padding:8px 12px;align-items:end}
+.ask textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);height:48px;max-height:140px;font-size:16px}
+.att{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 12px 0;font-size:14px;align-items:center}.att label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.att input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}.att button{min-height:36px;padding:2px 10px;font-size:14px}
+main{padding-bottom:90px}
+@media(min-width:1000px){.exam{grid-template-columns:minmax(0,1fr) minmax(380px,42%)}.side{position:sticky;top:0;inset:auto;top:0;height:100vh;border-left:1px solid var(--line);z-index:1}.tabs,.close{display:none!important}main{padding-bottom:60px}}
+@media(max-width:999px){.swap{display:none!important}.q{scroll-margin-top:120px}.sec{scroll-margin-top:106px}}
+@media(max-width:520px){.qh b{flex:1 1 50%}.qh [data-ask]{order:1}.qh [data-show]{order:2}.mk{order:3;margin-left:auto}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+<div id="home">
+ <div class="wrap top"><h1>過去問ノート</h1><p>大学・学部・年度・教科の順に並んでいます。色のついたマスは解説つき、点線のマスは解説を準備中です。<span id="count"></span></p><p id="tohome" class="box" hidden>iPhoneでは、共有ボタンから「ホーム画面に追加」を選ぶと、アプリのように使えます。採点の記録や問題PDFはSafariと別に保存されるので、追加してから使い始めてください。</p><div class="pick" id="pick"></div></div>
+ <div id="unis"><p class="wrap">読み込んでいます…</p></div>
+ <p class="wrap foot">受験勉強のための非営利のページです。問題文は載せていません。採点の記録と問題PDFは、この端末の中だけに保存されます。</p>
+</div>
+<div id="exam" class="exam" hidden>
+ <main class="wrap" id="main"></main>
+ <aside class="side" id="side" aria-label="問題とAI">
+  <header><button class="swap" data-tab="pdf" id="t-pdf">問題PDF</button><button class="swap" data-tab="ai" id="t-ai">AIに聞く</button><b id="sidename"></b><button id="pdfout" title="縮小">−</button><button id="pdfin" title="拡大">＋</button><button id="pdfdel">外す</button><button id="chatdel">履歴を消す</button></header>
+  <div id="pdf" style="display:contents"><div class="guide" id="pdfguide"></div><div class="pages" id="pages" tabindex="0"></div></div>
+  <div id="ai" style="display:contents">
+   <div class="log" id="log" aria-live="polite"></div>
+   <div class="ask"><div class="quick" id="quick"></div>
+    <div class="att"><span id="target"></span><label id="seelab"><input type="checkbox" id="see">開いている問題ページも見せる</label><label id="photolab">写真を付ける<input type="file" id="photo" accept="image/*" hidden></label><button id="copypg" type="button" hidden>問題ページの画像をコピー</button><button id="copyq" type="button">質問文をコピー</button></div>
+    <form id="form"><textarea id="msg" placeholder="わからないところを書いてください" aria-label="AIへの質問"></textarea><button class="fill" id="send">送る</button></form></div>
+  </div>
+ </aside>
+ <nav class="tabs" aria-label="表示の切り替え"><button data-tab="exp">解説</button><button data-tab="pdf">問題</button><button data-tab="ai">AIに聞く</button></nav>
+ <input type="file" id="pdffile" accept="application/pdf,.pdf" hidden>
+</div>
+<script src="app.js"></script>
+</body></html>
