@@ -1,5 +1,5 @@
 const CACHE = 'kakomon-v1';
-const FILES = ['./', './index.html', './app.js', './manifest.json', './icon-180.png', './icon-192.png', './data/index.json'];
+const FILES = ['./', './index.html', './app.js', './manifest.json', './icon-180.png', './icon-192.png', './config.json', './data/index.json'];
 
 self.addEventListener('install', e => {
   // 解説があるものは最初にまとめて保存し、電波がなくても読めるようにする

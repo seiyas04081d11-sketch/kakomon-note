@@ -97,6 +97,9 @@ SUB = [('eng','英語'),('jh','日本史'),('ko','国語')]
 WQ = {('bunka',2026):('other/2026/02/27/20024/','2026/08','2026/05','2026/03'),('bun',2026):('other/2026/02/16/19946/','2026/07','2026/05','2026/06'),
       ('bunka',2025):('other/2025/02/25/17554/','2025/08','2025/06','2025/05'),('bun',2025):('other/2025/02/25/17907/','2026/01','2025/07','2025/06'),
       ('bunka',2024):('other/2024/02/27/15835/','2025/01','2024/08','2024/04'),('bun',2024):('other/2024/02/27/15833/','2024/12','2024/07','2024/06')}
+# 問題PDFの全ページ数と、大問ごとのページ（1ページ目が表紙。最初の「全体の構成」は除く）
+PAGES = {'meiji-bun-2026-eng':(23,'2-2 3-3 4-12 13-21 22-23'),'meiji-bun-2026-jh':(18,'2-5 6-7 8-11 12-13 14-18'),'meiji-bun-2026-ko':(16,'2-9 10-14 15-16'),
+         'meiji-joko-2026-eng':(15,'2-6 8-12 14-15'),'meiji-joko-2026-jh':(25,'2-7 8-13 14-19 20-25'),'meiji-joko-2026-ko':(35,'2-14 15-25 26-35')}
 idx = []
 for u, un, f, fn, ex in FAC:
     for y in range(2026, 2021, -1):
@@ -120,8 +123,11 @@ for u, un, f, fn, ex in FAC:
                 note, secs = from_txt(t) if src.suffix == '.txt' else (NOTES.get(i, NOTE), from_html(t))
                 qs = [q for c in secs for q in c['items'] if q['k'] == 'q']
                 for n, q in enumerate(qs): q['id'] = f'q{n+1}'
-                r['n'] = len(qs)
-                (D/f'{i}.json').write_text(json.dumps({'id':i,'note':note,'secs':secs}, ensure_ascii=False, separators=(',',':')), encoding='utf-8')
+                r['n'] = len(qs); out = {'id':i,'note':note,'secs':secs}
+                if i in PAGES:
+                    out['pp'], ps = PAGES[i]; ps = ps.split(); assert len(ps) == len(secs) - 1, i
+                    for c, p in zip(secs[1:], ps): c['p'] = [int(x) for x in p.split('-')]
+                (D/f'{i}.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',',':')), encoding='utf-8')
             idx.append(r)
 (D/'index.json').write_text('[\n'+',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',',':')) for r in idx)+'\n]', encoding='utf-8')
 print(len(idx), [(r['id'], r['n']) for r in idx if 'n' in r])
